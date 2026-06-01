@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>合作分潤計算工具 — 鄭成功保健保養品</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #F5F3EE;
+    --surface: #FFFFFF;
+    --surface2: #F0EDE6;
+    --border: rgba(0,0,0,0.1);
+    --border2: rgba(0,0,0,0.18);
+    --text: #1A1814;
+    --text2: #6B6760;
+    --text3: #9E9B96;
+    --v-color: #3C3489;
+    --v-light: #EEEDFE;
+    --v-mid: #534AB7;
+    --a-color: #085041;
+    --a-light: #E1F5EE;
+    --a-mid: #0F6E56;
+    --b-color: #712B13;
+    --b-light: #FAECE7;
+    --b-mid: #993C1D;
+    --accent: #D85A30;
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+
+  body {
+    font-family: 'Noto Sans TC', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 2rem 1rem 4rem;
+  }
+
+  .container {
+    max-width: 720px;
+    margin: 0 auto;
+  }
+
+  header {
+    margin-bottom: 2rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--border2);
+  }
+
+  .project-tag {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+    background: var(--b-light);
+    border: 0.5px solid rgba(216,90,48,0.25);
+    border-radius: 4px;
+    padding: 3px 10px;
+    margin-bottom: 10px;
+    text-transform: uppercase;
+  }
+
+  h1 {
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1.3;
+    margin-bottom: 4px;
+  }
+
+  .subtitle {
+    font-size: 13px;
+    color: var(--text2);
+  }
+
+  .card {
+    background: var(--surface);
+    border: 0.5px solid var(--border2);
+    border-radius: var(--radius);
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 1rem;
+  }
+
+  .card-title {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text2);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 1.1rem;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .card-title::before {
+    content: '';
+    display: inline-block;
+    width: 3px;
+    height: 13px;
+    border-radius: 2px;
+    background: var(--accent);
+  }
+
+  .input-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+
+  .input-row:last-child { margin-bottom: 0; }
+
+  .input-label {
+    font-size: 13px;
+    color: var(--text2);
+    min-width: 100px;
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    font-size: 10px;
+    font-weight: 700;
+    flex-shrink: 0;
+    margin-left: -4px;
+  }
+
+  .badge-v { background: var(--v-mid); color: #fff; }
+  .badge-a { background: var(--a-mid); color: #fff; }
+  .badge-b { background: var(--b-mid); color: #fff; }
+
+  input[type=range] {
+    flex: 1;
+    -webkit-appearance: none;
+    appearance: none;
+    height: 4px;
+    border-radius: 2px;
+    background: var(--surface2);
+    outline: none;
+    cursor: pointer;
+  }
+
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--text);
+    cursor: pointer;
+    border: 2px solid var(--surface);
+    box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+    transition: transform 0.15s;
+  }
+
+  input[type=range]::-webkit-slider-thumb:hover { transform: scale(1.15); }
+
+  input[type=number] {
+    width: 80px;
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+    background: var(--surface2);
+    border: 0.5px solid var(--border2);
+    border-radius: var(--radius-sm);
+    padding: 5px 8px;
+    text-align: right;
+    outline: none;
+    transition: border-color 0.15s, background 0.15s;
+  }
+
+  input[type=number]:focus {
+    border-color: var(--accent);
+    background: var(--surface);
+  }
+
+  input[type=number]::-webkit-inner-spin-button { -webkit-appearance: none; }
+
+  .divider {
+    border: none;
+    border-top: 0.5px solid var(--border);
+    margin: 1rem 0;
+  }
+
+  .pct-info {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-top: 8px;
+    padding-left: 112px;
+    font-size: 12px;
+    color: var(--text3);
+  }
+
+  .pct-info strong { color: var(--text); font-weight: 500; }
+
+  .quick-btn {
+    font-family: 'Noto Sans TC', sans-serif;
+    font-size: 11px;
+    padding: 3px 10px;
+    border-radius: 4px;
+    border: 0.5px solid var(--border2);
+    background: var(--surface2);
+    color: var(--text2);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .quick-btn:hover {
+    background: var(--text);
+    color: var(--surface);
+    border-color: var(--text);
+  }
+
+  .metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 1rem;
+  }
+
+  .metric {
+    border-radius: var(--radius);
+    padding: 1rem 1.1rem;
+    border: 0.5px solid transparent;
+  }
+
+  .metric-v { background: var(--v-light); border-color: rgba(83,74,183,0.2); }
+  .metric-a { background: var(--a-light); border-color: rgba(15,110,86,0.2); }
+  .metric-b { background: var(--b-light); border-color: rgba(153,60,29,0.2); }
+
+  .metric-label {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    margin-bottom: 6px;
+  }
+
+  .metric-v .metric-label { color: var(--v-color); }
+  .metric-a .metric-label { color: var(--a-color); }
+  .metric-b .metric-label { color: var(--b-color); }
+
+  .metric-val {
+    font-family: 'DM Mono', monospace;
+    font-size: 20px;
+    font-weight: 500;
+    margin-bottom: 3px;
+    line-height: 1.2;
+  }
+
+  .metric-v .metric-val { color: var(--v-color); }
+  .metric-a .metric-val { color: var(--a-color); }
+  .metric-b .metric-val { color: var(--b-color); }
+
+  .metric-sub {
+    font-size: 11px;
+  }
+
+  .metric-v .metric-sub { color: var(--v-mid); }
+  .metric-a .metric-sub { color: var(--a-mid); }
+  .metric-b .metric-sub { color: var(--b-mid); }
+
+  .bar-wrap { margin-bottom: 10px; }
+
+  .bar-track {
+    height: 32px;
+    border-radius: var(--radius-sm);
+    display: flex;
+    overflow: hidden;
+    background: var(--surface2);
+  }
+
+  .bar-seg {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 500;
+    overflow: hidden;
+    white-space: nowrap;
+    transition: width 0.35s cubic-bezier(0.4,0,0.2,1);
+  }
+
+  .bar-v { background: var(--v-mid); color: #EEEDFE; }
+  .bar-a { background: var(--a-mid); color: #E1F5EE; }
+  .bar-b { background: var(--b-mid); color: #FAECE7; }
+
+  .legend {
+    display: flex;
+    gap: 18px;
+    flex-wrap: wrap;
+    font-size: 12px;
+    color: var(--text2);
+    margin-top: 10px;
+  }
+
+  .legend span { display: flex; align-items: center; gap: 5px; }
+  .dot { width: 10px; height: 10px; border-radius: 2px; flex-shrink: 0; }
+
+  .detail-table { width: 100%; font-size: 13px; border-collapse: collapse; }
+  .detail-table tr { border-bottom: 0.5px solid var(--border); }
+  .detail-table tr:last-child { border-bottom: none; }
+  .detail-table td { padding: 9px 0; color: var(--text2); }
+  .detail-table td:last-child { text-align: right; font-family: 'DM Mono', monospace; font-weight: 500; color: var(--text); }
+
+  .section-head td {
+    font-size: 11px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text3);
+    padding-top: 14px;
+    padding-bottom: 6px;
+  }
+
+  .profit-positive { color: #085041 !important; }
+  .profit-negative { color: #993C1D !important; }
+
+  footer {
+    text-align: center;
+    font-size: 11px;
+    color: var(--text3);
+    margin-top: 2rem;
+  }
+
+  @media (max-width: 520px) {
+    .metrics-grid { grid-template-columns: 1fr; }
+    .pct-info { padding-left: 0; flex-wrap: wrap; }
+    .input-label { min-width: 80px; font-size: 12px; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="project-tag">保健保養品專案</div>
+    <h1>合作分潤計算工具</h1>
+    <p class="subtitle">調整各廠成本、產品定價與分潤比例，即時計算三方收益</p>
+  </header>
+
+  <div class="card">
+    <div class="card-title">成本與定價設定</div>
+
+    <div class="input-row">
+      <span class="input-label"><span class="badge badge-a">A</span>&ensp;A廠 成本</span>
+      <input type="range" id="aCost" min="0" max="1000" step="1" value="40">
+      <input type="number" id="aCostNum" min="0" max="99999" value="40"> 元
+    </div>
+
+    <div class="input-row">
+      <span class="input-label"><span class="badge badge-b">B</span>&ensp;B廠 成本</span>
+      <input type="range" id="bCost" min="0" max="1000" step="1" value="210">
+      <input type="number" id="bCostNum" min="0" max="99999" value="210"> 元
+    </div>
+
+    <div class="input-row">
+      <span class="input-label" style="color:var(--text);">　　產品定價</span>
+      <input type="range" id="price" min="100" max="9900" step="10" value="1980">
+      <input type="number" id="priceNum" min="1" max="999999" value="1980"> 元
+    </div>
+
+    <hr class="divider">
+
+    <div class="input-row">
+      <span class="input-label"><span class="badge badge-v">V</span>&ensp;V廠 行銷%</span>
+      <input type="range" id="vPct" min="10" max="90" step="1" value="50">
+      <span id="vPctOut" style="font-family:'DM Mono',monospace; font-weight:500; min-width:36px; text-align:right; font-size:14px;">50%</span>
+    </div>
+
+    <div class="pct-info">
+      <span>生產端合計：<strong id="prodPctOut">50%</strong></span>
+      <button class="quick-btn" onclick="setV(50)">重設 50/50</button>
+      <button class="quick-btn" onclick="setV(70)">重設 70/30</button>
+      <button class="quick-btn" onclick="setV(30)">重設 30/70</button>
+    </div>
+  </div>
+
+  <div class="metrics-grid">
+    <div class="metric metric-v">
+      <div class="metric-label">V廠 行銷分潤</div>
+      <div class="metric-val" id="vAmt">—</div>
+      <div class="metric-sub" id="vSub">50% 營收</div>
+    </div>
+    <div class="metric metric-a">
+      <div class="metric-label">A廠 生產分潤</div>
+      <div class="metric-val" id="aAmt">—</div>
+      <div class="metric-sub" id="aSub">—</div>
+    </div>
+    <div class="metric metric-b">
+      <div class="metric-label">B廠 生產分潤</div>
+      <div class="metric-val" id="bAmt">—</div>
+      <div class="metric-sub" id="bSub">—</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">營收分配比例</div>
+    <div class="bar-wrap">
+      <div class="bar-track">
+        <div class="bar-seg bar-v" id="barV"></div>
+        <div class="bar-seg bar-a" id="barA"></div>
+        <div class="bar-seg bar-b" id="barB"></div>
+      </div>
+    </div>
+    <div class="legend">
+      <span><span class="dot" style="background:var(--v-mid);"></span>V廠 行銷</span>
+      <span><span class="dot" style="background:var(--a-mid);"></span>A廠 生產</span>
+      <span><span class="dot" style="background:var(--b-mid);"></span>B廠 生產</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">詳細損益分析</div>
+    <table class="detail-table">
+      <tr class="section-head"><td colspan="2">生產成本</td></tr>
+      <tr><td>A廠 成本</td><td id="d-aCost">—</td></tr>
+      <tr><td>B廠 成本</td><td id="d-bCost">—</td></tr>
+      <tr><td>總生產成本</td><td id="d-totalCost">—</td></tr>
+
+      <tr class="section-head"><td colspan="2">各廠毛利</td></tr>
+      <tr><td>A廠：分潤 − 成本</td><td id="d-aProfit">—</td></tr>
+      <tr><td>B廠：分潤 − 成本</td><td id="d-bProfit">—</td></tr>
+      <tr><td>A廠 毛利率</td><td id="d-aMargin">—</td></tr>
+      <tr><td>B廠 毛利率</td><td id="d-bMargin">—</td></tr>
+
+      <tr class="section-head"><td colspan="2">整體</td></tr>
+      <tr><td>產品定價</td><td id="d-price">—</td></tr>
+      <tr><td>整體毛利率（定價 vs 成本）</td><td id="d-overallMargin">—</td></tr>
+    </table>
+  </div>
+
+  <footer>合作分潤計算工具 · 僅供內部討論參考使用</footer>
+</div>
+
+<script>
+function fmt(n) {
+  return '$' + n.toLocaleString('zh-TW', { minimumFractionDigits: 0, maximumFractionDigits: 1 });
+}
+
+function sync(sliderId, numId) {
+  const s = document.getElementById(sliderId);
+  const n = document.getElementById(numId);
+  s.addEventListener('input', () => { n.value = s.value; calc(); });
+  n.addEventListener('input', () => { if(n.value !== '') { s.value = n.value; calc(); } });
+}
+
+sync('aCost', 'aCostNum');
+sync('bCost', 'bCostNum');
+sync('price', 'priceNum');
+document.getElementById('vPct').addEventListener('input', calc);
+
+function setV(pct) {
+  document.getElementById('vPct').value = pct;
+  calc();
+}
+
+function calc() {
+  const a = parseFloat(document.getElementById('aCostNum').value) || 0;
+  const b = parseFloat(document.getElementById('bCostNum').value) || 0;
+  const p = parseFloat(document.getElementById('priceNum').value) || 0;
+  const vPct = parseFloat(document.getElementById('vPct').value) / 100;
+  const prodPct = 1 - vPct;
+
+  document.getElementById('vPctOut').textContent = Math.round(vPct * 100) + '%';
+  document.getElementById('prodPctOut').textContent = Math.round(prodPct * 100) + '%';
+
+  const vAmt = p * vPct;
+  const prodPool = p * prodPct;
+  const total = a + b;
+  const aAmt = total > 0 ? prodPool * (a / total) : 0;
+  const bAmt = total > 0 ? prodPool * (b / total) : 0;
+
+  document.getElementById('vAmt').textContent = fmt(vAmt);
+  document.getElementById('aAmt').textContent = fmt(aAmt);
+  document.getElementById('bAmt').textContent = fmt(bAmt);
+
+  document.getElementById('vSub').textContent = Math.round(vPct * 100) + '% 營收';
+  document.getElementById('aSub').textContent = total > 0 ? '成本佔比 ' + (a / total * 100).toFixed(1) + '%' : '—';
+  document.getElementById('bSub').textContent = total > 0 ? '成本佔比 ' + (b / total * 100).toFixed(1) + '%' : '—';
+
+  const vW = p > 0 ? (vAmt / p * 100).toFixed(1) : 0;
+  const aW = p > 0 ? (aAmt / p * 100).toFixed(1) : 0;
+  const bW = p > 0 ? (bAmt / p * 100).toFixed(1) : 0;
+
+  const barV = document.getElementById('barV');
+  const barA = document.getElementById('barA');
+  const barB = document.getElementById('barB');
+
+  barV.style.width = vW + '%';
+  barA.style.width = aW + '%';
+  barB.style.width = bW + '%';
+  barV.textContent = vW > 8 ? 'V ' + vW + '%' : '';
+  barA.textContent = aW > 6 ? 'A ' + aW + '%' : '';
+  barB.textContent = bW > 6 ? 'B ' + bW + '%' : '';
+
+  const aProfit = aAmt - a;
+  const bProfit = bAmt - b;
+
+  document.getElementById('d-aCost').textContent = fmt(a);
+  document.getElementById('d-bCost').textContent = fmt(b);
+  document.getElementById('d-totalCost').textContent = fmt(total);
+
+  const dAP = document.getElementById('d-aProfit');
+  dAP.textContent = fmt(aProfit);
+  dAP.className = aProfit >= 0 ? 'profit-positive' : 'profit-negative';
+
+  const dBP = document.getElementById('d-bProfit');
+  dBP.textContent = fmt(bProfit);
+  dBP.className = bProfit >= 0 ? 'profit-positive' : 'profit-negative';
+
+  document.getElementById('d-aMargin').textContent = a > 0 ? (aProfit / a * 100).toFixed(0) + '%' : '—';
+  document.getElementById('d-bMargin').textContent = b > 0 ? (bProfit / b * 100).toFixed(0) + '%' : '—';
+  document.getElementById('d-price').textContent = fmt(p);
+  document.getElementById('d-overallMargin').textContent = total > 0 ? ((p - total) / total * 100).toFixed(0) + '%' : '—';
+}
+
+calc();
+</script>
+</body>
+</html>
